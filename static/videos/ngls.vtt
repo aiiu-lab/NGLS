@@ -1,0 +1,195 @@
+WEBVTT
+
+00:00.455 --> 00:02.781
+Take a look at the two people on the right.
+
+00:02.938 --> 00:06.058
+Now, can you spot the pedestrians farther down the street?
+
+00:06.579 --> 00:10.682
+A detector trained on clear days
+can easily miss them in the fog.
+
+00:11.324 --> 00:15.804
+Suppose you have plenty of foggy images,
+but nobody has labeled them.
+
+00:15.962 --> 00:19.361
+How much of your detector do you really need to retrain?
+
+00:19.882 --> 00:24.333
+We call our approach Noise-Guided Layer Selection, or NGLS.
+
+00:24.974 --> 00:28.519
+Most adaptation methods update the entire detector.
+
+00:28.677 --> 00:33.384
+Gradients for millions of parameters
+take up valuable GPU memory.
+
+00:33.541 --> 00:35.827
+Could we update just a few key layers?
+
+00:36.469 --> 00:41.401
+We started with the backbone,
+the part of the detector that extracts visual features.
+
+00:41.559 --> 00:45.335
+Here, freezing the backbone cost us ten AP50 points.
+
+00:45.492 --> 00:49.650
+Training the backbone alone worked about
+as well as training the whole model.
+
+00:50.292 --> 00:53.142
+So which layers inside the backbone should we train?
+
+00:53.514 --> 00:56.810
+Look at how two layers respond to the same street scene.
+
+00:56.967 --> 01:00.432
+On the left, the response spreads
+across the road and buildings.
+
+01:00.590 --> 01:04.468
+On the right, it concentrates
+around the cyclist and pedestrians.
+
+01:05.109 --> 01:10.065
+We noticed that layers like the one on the right
+also tend to be stable under noise.
+
+01:10.222 --> 01:14.660
+Blue dots show clean outputs.
+Orange rings show outputs with noise.
+
+01:14.817 --> 01:17.210
+See how closely they overlap on the right?
+
+01:17.731 --> 01:20.328
+Those are the layers we choose to fine-tune.
+
+01:21.183 --> 01:22.753
+Here's how we find them.
+
+01:22.911 --> 01:25.527
+We use a small set of images from COCO.
+
+01:25.684 --> 01:29.887
+Even a picture of a bear can help us
+choose layers for a street detector.
+
+01:30.045 --> 01:33.552
+Layer selection needs no source or target images.
+
+01:34.194 --> 01:39.230
+At each layer, we copy the input features
+and add Gaussian noise to the copy.
+
+01:39.387 --> 01:43.715
+We pass both versions through the same layer,
+with exactly the same weights.
+
+01:43.872 --> 01:48.457
+Only the clean output goes forward,
+so noise never builds up across layers.
+
+01:49.099 --> 01:52.837
+To compare the two outputs,
+we measure their cosine similarity.
+
+01:52.994 --> 01:55.069
+Think of each output as an arrow.
+
+01:55.227 --> 01:59.751
+When the arrows point in nearly the same direction,
+the score is close to one.
+
+01:59.909 --> 02:04.329
+Averaging over the images gives us
+a stability score for each layer.
+
+02:04.970 --> 02:09.147
+We fine-tune layers that score above
+a threshold and freeze the rest.
+
+02:09.304 --> 02:13.361
+Then we adapt as usual, using the unlabeled foggy images.
+
+02:13.518 --> 02:16.424
+At inference, there's no extra computation.
+
+02:17.280 --> 02:19.470
+What changes after adaptation?
+
+02:19.842 --> 02:22.376
+Watch the row of bicycles in this image.
+
+02:22.897 --> 02:28.457
+In the same high-similarity layer, the response becomes
+more concentrated around the bicycles.
+
+02:29.099 --> 02:31.446
+Does the choice of layers actually matter?
+
+02:31.818 --> 02:35.588
+We tested this with PETS, adapting from clear streets to fog.
+
+02:35.746 --> 02:38.433
+In each run, we trained just three blocks.
+
+02:38.954 --> 02:45.575
+The most stable blocks beat random selection
+by five AP50 points, with fewer trainable parameters.
+
+02:46.217 --> 02:52.181
+Now let's compare NGLS with full fine-tuning,
+using DRU on the same task.
+
+02:52.339 --> 02:58.690
+The number of trainable parameters fell
+from 39.8 million to just 800,000.
+
+02:58.848 --> 03:01.735
+That's a reduction of nearly 98 percent.
+
+03:02.377 --> 03:07.338
+Peak GPU memory reserved during training
+fell by about 20 percent.
+
+03:07.496 --> 03:10.288
+And detection accuracy actually improved.
+
+03:10.446 --> 03:15.205
+AP50 rose from 42.9 to 43.8.
+
+03:16.061 --> 03:21.536
+Across six domain shifts, we cut trainable
+parameters by 44 to 98 percent.
+
+03:21.693 --> 03:24.549
+The accuracy trade-off depended on the task.
+
+03:24.706 --> 03:31.737
+With PETS, we gained 2.1 points in fog,
+but lost 1.9 going from synthetic to real cars.
+
+03:32.378 --> 03:35.181
+Would you pick the same layers for every detector?
+
+03:35.553 --> 03:42.660
+In our experiments, the most stable layers
+appeared early in VGG16 and deeper in ResNet-50.
+
+03:42.817 --> 03:45.098
+That's why we measure stability directly.
+
+03:45.954 --> 03:48.340
+Which layers would you train in your detector?
+
+03:48.711 --> 03:51.799
+Come visit our NGLS poster at WACV.
+
+03:52.319 --> 03:57.854
+Tell us about your dataset, and let's discuss
+which layers you could train within your memory budget.
