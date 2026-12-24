@@ -1,0 +1,262 @@
+/* Keep the paper figure and all three explanations for print and without JS. */
+.method-controls, .method-animation { display: none; }
+@media screen {
+  #method.is-ready .overview, #method.is-ready .method-steps h3 { display: none; }
+  #method.is-ready .method-controls { display: flex; align-items: center; gap: 1.5rem; }
+  #method.is-ready .method-animation { display: block; }
+  #method.is-ready .method-steps {
+    grid-template-columns: 1fr;
+    max-width: 780px;
+    margin: .85rem auto;
+    text-align: center;
+    text-wrap: balance;
+  }
+  /* Overlay the captions so a longer step never moves the controls. */
+  #method.is-ready .method-steps li { grid-area: 1 / 1; align-self: center; visibility: hidden; font-size: 1rem; }
+  #method.is-ready .method-steps .is-current { visibility: visible; }
+}
+
+.method-controls, .method-animation { font: 500 1rem/1.4 var(--display); }
+.method-chapters {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .8rem;
+  counter-reset: chapter;
+}
+.method-chapters button {
+  position: relative;
+  padding: .55rem 0 .75rem;
+  counter-increment: chapter;
+  color: #506477;
+  font: 550 1.055rem var(--display);
+}
+.method-chapters button::before {
+  display: inline-grid;
+  place-items: center;
+  content: counter(chapter);
+  width: 1.58rem;
+  height: 1.58rem;
+  margin-right: .5rem;
+  border-radius: 50%;
+  font-size: .9rem;
+  background: #edf2f5;
+}
+.method-chapters button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--teal) var(--progress, 0%), var(--line) 0);
+}
+.method-chapters button:is(:hover, [aria-pressed="true"]) { color: var(--teal); }
+.method-chapters button[aria-pressed="true"]::before { background: var(--teal); color: white; }
+.method-chapters button:hover::after { box-shadow: 0 2px 0 #067c7733; }
+
+/* The poster uses blue for clean features and orange for the noisy copy. */
+.method-animation {
+  --clean: #155d96;
+  --noisy: #e25b1d;
+  --score: #475f77;
+  --train: #006db3;
+  --freeze: #8394a7;
+  --cutoff: #cc4718;
+}
+.probe-diagram {
+  background: linear-gradient(120deg, #f1f7fc, #dfecf6);
+  padding: .9rem 1rem .6rem;
+  border-radius: 10px;
+}
+.probe-legend, .probe-legend span, .score-heading, .score-heading span, .threshold-summary {
+  display: flex;
+  align-items: center;
+}
+.probe-legend {
+  justify-content: space-evenly;
+  gap: .75rem;
+  padding-bottom: .8rem;
+  margin-bottom: .55rem;
+  border-bottom: 1px solid #c7d9e6;
+}
+.probe-legend span { gap: .45rem; }
+.probe-legend span::before {
+  content: '';
+  width: 1.75em;
+  height: .68em;
+  background: currentColor;
+  clip-path: polygon(0 40%, 65% 40%, 55% 0, 100% 50%, 55% 100%, 65% 60%, 0 60%);
+}
+.probe-legend .clean-path { color: var(--clean); }
+.probe-legend .noisy-path { color: #af4010; }
+.probe-legend .noisy-path::before { background: var(--noisy); }
+.probe-legend .score-path { color: var(--score); }
+.probe-legend .noise-patch::before {
+  width: 1.15em;
+  height: 1.15em;
+  clip-path: none;
+  background: url('../images/method-noise.jpg') center / 12em;
+  border: 1px solid var(--score);
+}
+#method-probes { display: block; width: 100%; text-anchor: middle; fill: var(--score); }
+.probe-source { font: 550 26px var(--display); fill: #213a53; }
+.probe-layer { fill: #102f55; }
+.method-animation.selecting .probe-layer { fill: var(--score); }
+.method-animation.selecting .selected .probe-layer { fill: var(--train); }
+.probe-index { font: italic 40px Georgia, serif; fill: white; }
+.probe-index tspan { font-style: normal; }
+.probe-sim { font: 29px Georgia, serif; }
+.probe-wire { fill: none; stroke: currentColor; stroke-width: 3; }
+.probe-pulse { fill: currentColor; stroke: #fff; stroke-width: 1.6; }
+.probe-plus { fill: #ffead2; stroke: var(--noisy); stroke-width: 2; }
+
+.score-heading { position: relative; gap: 1.5rem; margin-top: 1.2rem; color: var(--score); }
+.score-heading h3 { margin-right: auto; }
+.score-heading math { position: absolute; right: 0; font-size: 1.05rem; color: var(--ink); }
+.method-animation:not(.measuring) .score-heading math { display: none; }
+.method-animation.measuring .score-heading span { visibility: hidden; }
+.score-heading span { gap: .4rem; }
+.score-heading span::before {
+  content: '';
+  width: .8em;
+  height: .8em;
+  border-radius: 2px;
+  background: var(--freeze);
+}
+.score-heading span:first-of-type { color: var(--train); }
+.score-heading span:first-of-type::before { background: var(--train); }
+.score-chart {
+  --handle: 2.6rem;
+  --height: clamp(6.25rem, 5.2vw, 10rem);
+  position: relative;
+  padding-left: var(--handle);
+  margin-top: 1.25rem;
+}
+.score-bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.score-bars > div {
+  display: grid;
+  grid-template-rows: var(--height) 2rem;
+  text-align: center;
+  color: var(--score);
+  font: 1.1rem/1 Georgia, serif;
+}
+.score-bars i {
+  width: 63%;
+  justify-self: center;
+  align-self: end;
+  background: var(--freeze);
+  border-radius: 3px 3px 0 0;
+  transform-origin: bottom;
+}
+.score-bars span {
+  margin: 4px 2px 0;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  padding-top: .23rem;
+  border-radius: 4px;
+  background: #e4edf5;
+}
+.score-bars sub { font-size: .82em; line-height: 1; transform: translateY(.15em); }
+.score-bars .selected :is(i, span) { background: var(--train); color: white; }
+
+/* The native vertical range covers the plot. Its thumb and the line share
+   the same travel distance, including at the two ends of the scale. */
+.threshold-control { position: absolute; inset: 0 0 auto; height: var(--height); }
+#method-threshold {
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  position: absolute;
+  inset: -1rem 0;
+  margin: 0;
+  width: 100%;
+  height: calc(100% + 2rem);
+  opacity: 0;
+  touch-action: none;
+  cursor: ns-resize;
+}
+#method-threshold::-webkit-slider-thumb { appearance: none; height: 2rem; width: 100%; }
+#method-threshold::-moz-range-thumb { height: 2rem; width: 100%; border: 0; }
+.threshold-line {
+  position: absolute;
+  pointer-events: none;
+  left: var(--handle);
+  width: calc((100% - var(--handle)) * var(--sweep, 1));
+  bottom: var(--threshold);
+  border-top: 2px dashed var(--cutoff);
+  transform: translateY(1px);
+}
+.threshold-line span {
+  position: absolute;
+  right: 100%;
+  top: -1px;
+  transform: translateY(-50%);
+  width: var(--handle);
+  height: 1.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: var(--cutoff);
+  color: white;
+  border-radius: 8px;
+  font: italic 1.32rem Georgia, serif;
+}
+.threshold-line .line-icon { width: .76em; }
+.method-animation.scoring .threshold-line { opacity: .55; }
+.method-animation.scoring .layer-count { color: var(--score); }
+#method-threshold:is(:hover, :active) + .threshold-line span { background: #a2360e; }
+#method-threshold:focus-visible + .threshold-line span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.threshold-summary { margin-top: .65rem; gap: 1rem; }
+.layer-count { font-weight: 600; font-size: 1.2rem; color: var(--train); margin-right: auto; }
+#method-hint { font-weight: 400; color: #526272; }
+.threshold-summary button { color: var(--teal); padding: .5rem .1rem; }
+.method-animation figcaption { margin-top: .25rem; text-align: center; font-family: 'Noto Sans', sans-serif; font-weight: 400; }
+.method-animation figcaption a { white-space: nowrap; margin-left: .25em; }
+
+@media screen and (max-width: 768px) {
+  #method.is-ready .method-controls { gap: .85rem; }
+  .method-chapters { gap: .5rem; }
+  .method-chapters button { font-size: .95rem; }
+  .method-chapters button::before { width: 1.4rem; height: 1.4rem; margin-right: .28rem; font-size: .82rem; }
+  .probe-legend, .score-heading { gap: .7rem; font-size: .91rem; }
+  .probe-diagram { padding: .8rem .5rem .5rem; }
+  .score-bars span { margin-inline: 1px; }
+  .score-bars { font-size: .92rem; }
+  .score-bars > div { font-size: inherit; }
+  .score-heading h3, .layer-count { font-size: 1.08rem; }
+}
+@media screen and (max-width: 660px) {
+  #method.is-ready .method-steps { margin: .75rem auto; }
+  #method.is-ready .method-steps li { font-size: .935rem; line-height: 1.5; }
+  .method-chapters button span, .score-bars em { display: none; }
+  .probe-legend { display: grid; grid-template-columns: auto auto; justify-content: space-evenly; gap: .45rem .8rem; }
+  .probe-legend span::before { width: 1.35em; }
+  .probe-legend .noise-patch::before { margin-inline: .1em; }
+  .score-heading { flex-wrap: wrap; justify-content: center; gap: .42rem 1.2rem; margin-top: 1rem; }
+  .score-heading h3 { width: 100%; text-align: center; }
+  .score-heading math { right: 50%; bottom: .35rem; transform: translate(50%, 50%); font-size: .91rem; }
+  .score-chart { --handle: 2rem; }
+  .threshold-line span { font-size: 1.17rem; gap: 0; }
+  .score-bars span { align-items: center; padding: 0; margin-inline: .5px; border-radius: 2px; }
+  .score-bars sub { font: 550 clamp(.625rem, 3.1vw, .85rem) var(--display); transform: none; }
+  .score-bars i { width: 72%; border-radius: 2px 2px 0 0; }
+  .threshold-summary { justify-content: center; flex-wrap: wrap; margin-top: .75rem; gap: 0 .8rem; }
+  .layer-count { width: 100%; text-align: center; }
+  #method-hint { font-size: .91rem; }
+  .method-animation figcaption { margin: 0; font-size: .83rem; }
+}
+@media screen and (max-width: 420px) {
+  #method.is-ready .method-controls { gap: .6rem; }
+  .method-chapters { gap: .35rem; }
+  .method-chapters button { font-size: .9rem; }
+  .method-chapters button::before { display: none; }
+  .probe-legend { font-size: .84rem; }
+  .probe-diagram { padding-inline: .15rem; }
+}
+@media (forced-colors: active) {
+  .method-chapters button[aria-pressed="true"] { text-decoration: underline; }
+  .probe-diagram, .score-heading span, .score-chart { forced-color-adjust: none; }
+  .score-chart { background: white; }
+}

@@ -4,11 +4,19 @@
 
 ## Preview and deployment
 
-[Scatter plot animation](preview/scatter.mp4) · [Desktop screenshot](preview/desktop.jpg) · [Mobile screenshot](preview/mobile.jpg)
+[Scatter plot animation](preview/scatter.mp4) · [Layer selection animation](preview/method.mp4) · [All 18 layers at 4K](preview/method-4k.png) · [Desktop screenshot](preview/desktop.jpg) · [Mobile screenshot](preview/mobile.jpg)
 
 The [interactive animation](index.html#scatter) at the top of the page shows how two layers respond to noise. Drag the slider from **Low similarity** to **High similarity** or press **Play** to see the t-SNE scatter plot and street scene activation map change together.
 
 The two endpoints come from Figure 1 of the paper. Between them, the animation interpolates the point positions and crossfades the activation maps. The slider tracks animation progress and does not report measured cosine similarity.
+
+In [How NGLS selects layers](index.html#method), press **Play** to follow the full process or choose a step to watch it on its own. Only the clean output continues to the next layer.
+
+The diagram stays on one row and shows three layers on phones, nine at 1920px, twelve at 2560px and all eighteen at 3840px. These widths refer to the browser viewport in CSS pixels. Dots before the final layer indicate omitted steps.
+
+The chart always scores all 18 layers. Drag the dashed line up or down, or focus the chart and use the arrow keys. Only layers with mean cosine similarity strictly above γ turn blue. **Reset** restores the poster’s example of 9 out of 18 layers. The feature maps, scores and threshold are illustrative.
+
+All paper sections share the same margins. Each side margin grows from 5% on phones to 25% at 1920px and stays at 25% on wider screens. Figures, tables and the video use the available width. Long paragraphs stay centered in a column up to 760px wide.
 
 ### Run locally
 
@@ -31,7 +39,9 @@ Place `index.html` and the entire `static/` directory side by side at the site r
 | `static/files/poster.pdf` | A copy of `Poster_Codex/three-layer/poster-3layer.pdf` |
 | `static/js/scatter.js`, `static/js/tsne-data.js` | Slider and playback controls for Figure 1, plus 251 pairs of t-SNE points for each of the two layers |
 | `static/images/fig1-*.png`, `static/images/tsne-*.svg` | Two activation maps from Figure 1 and static scatter plots for printing or viewing with JavaScript disabled |
-| `static/files/method.pdf`, `static/images/method.png` | A vector PDF and a web preview of Figure 3 from the paper |
+| `static/js/method.js`, `static/css/method.css` | The three original feature map pairs and bar heights follow `Poster_Codex/three-layer/sections/method.tex`. Intermediate layers use rearrangements of those pairs. The initial cutoff is set in `index.html`. |
+| `static/images/method-input.jpg`, `static/images/method-noise.jpg` | The COCO image and Gaussian noise texture from the poster. Each probe shows a different region of the texture. |
+| `static/files/method.pdf`, `static/images/method.png` | Figure 3 from the paper, with a PDF link and a static fallback for print or disabled JavaScript |
 | `static/images/` | Three street scenes from the supplementary material. In filenames, `before` indicates results before adaptation, while `high` and `low` identify the high- and low-similarity layers. |
 | `static/videos/` | The social preview image (`ngls.jpg`), the original MP4, and WebVTT captions in English and Traditional Chinese. The MP4 and captions are optional for deployment. |
 | `static/files/results.csv`, `static/files/ngls.bib` | Results for 13 comparisons across six domain shifts and the BibTeX citation for the WACV paper |

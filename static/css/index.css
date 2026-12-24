@@ -102,16 +102,17 @@ strong, .title, h3 { color: var(--ink); }
 .publication-links .button:focus-visible { outline: 3px solid var(--blue); }
 .publication-links .arxiv { stroke-width: 2.3; }
 
-/* Paper sections */
-.section { padding: 3.35rem 1.5rem .75rem; }
-.section .container { max-width: 960px; }
+/* All paper sections share fluid margins. Keep long paragraphs narrower
+   than the figures when the available space exceeds the reading width. */
+.section { padding: 3.35rem clamp(5%, 37.5% - 15rem, 25%) .75rem; }
+.section > .container { max-width: none; }
 .section .reading { max-width: 760px; margin-inline: auto; line-height: 1.73; font-size: 1.035rem; }
 .section .title { font-weight: 650; letter-spacing: -.024em; margin-bottom: 1.25rem; }
 
 /* Figure 1. The two original views remain available without JS and in print. */
 .section.teaser { padding-top: 0; }
 .layer-comparison { font: 500 1rem var(--display); }
-.scatter-legend, .scatter-legend span, .scatter-controls button, .similarity-scale {
+.scatter-legend, .scatter-legend span, .scatter-controls button, .method-play, .similarity-scale {
   display: flex;
   align-items: center;
   gap: .45rem;
@@ -124,7 +125,7 @@ strong, .title, h3 { color: var(--ink); }
 #layer-plots { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; text-align: center; }
 #layer-plots img, #layer-plots canvas { width: 100%; height: auto; display: block; }
 .scatter-controls, #layer-plots canvas { display: none; }
-.layer-comparison figcaption { margin-top: 1rem; font: 400 1rem/1.65 'Noto Sans', sans-serif; text-align: center; text-wrap: balance; }
+.layer-comparison figcaption { max-width: 960px; margin: 1rem auto 0; font: 400 1rem/1.65 'Noto Sans', sans-serif; text-align: center; text-wrap: balance; }
 .layer-comparison .note { margin-top: .4rem; }
 
 @media screen {
@@ -143,7 +144,7 @@ strong, .title, h3 { color: var(--ink); }
   .is-ready .layer-map.high { opacity: var(--similarity, 0); }
   .is-ready .scatter-controls { display: flex; align-items: center; gap: 1.5rem; margin-top: 1rem; }
 }
-.scatter-controls button {
+.scatter-controls button, .method-play {
   flex: none;
   justify-content: center;
   width: 6.1rem;
@@ -153,7 +154,7 @@ strong, .title, h3 { color: var(--ink); }
   background: var(--teal);
   color: white;
 }
-.scatter-controls button:hover { background: #075e5b; }
+.scatter-controls button:hover, .method-play:hover { background: #075e5b; }
 .similarity-scale { flex: 1; gap: 1rem; white-space: nowrap; }
 #similarity {
   flex: 1;
@@ -276,6 +277,7 @@ html:not(.js) .parameter-comparison { margin-top: 1.5rem; }
 .grid-controls button:disabled { visibility: hidden; }
 .grid-controls .note { font-size: .84rem; }
 .parameter-comparison figcaption { align-self: end; }
+.parameter-comparison figcaption a { white-space: nowrap; }
 .parameter-comparison h3 { font-size: 1.35rem; }
 .parameter-comparison figcaption p { color: #555e64; font-size: .94rem; }
 .parameter-summary { align-self: start; font-variant-numeric: tabular-nums; }
@@ -323,6 +325,7 @@ html:not(.js) .parameter-comparison { margin-top: 1.5rem; }
   color: #4b5459;
 }
 .results-table caption { font-size: .95rem; margin-bottom: .75rem; }
+.results-table td { white-space: nowrap; }
 .results-table b { color: var(--teal); font-weight: 650; }
 .results-table.table :is(th, td) { padding: .7rem .85rem; vertical-align: middle; border-color: var(--line); }
 .results-table thead th { font: 600 1.025rem/1.36 var(--display); }
@@ -335,6 +338,7 @@ html:not(.js) .parameter-comparison { margin-top: 1.5rem; }
 .results-table.table .domain { text-align: left; font: 600 1rem var(--display); color: #36424c; background: #f2f5f7; }
 .results-table tbody tr:hover { background: #f6fbfa; }
 .results-table tbody:last-child tr:last-child :is(th,td) { border-bottom: 1px solid var(--line); }
+#metrics { max-width: 960px; }
 .citation-header { margin-bottom: 1rem; }
 .citation-header .title { margin: 0 auto 0 0; }
 #bibtex pre { border-radius: 8px; font-size: .92rem; padding: 1.5rem; color: var(--ink); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -361,7 +365,8 @@ a[href^="#ref-"]:hover, .parameter-comparison figcaption a:hover { text-decorati
   .content p { text-align: justify; }
 }
 
-@media (max-width: 900px) {
+/* Keep the detector names and metric pairs easy to follow as the column narrows. */
+@media (max-width: 1024px) {
   .method-steps { grid-template-columns: 1fr; gap: 1rem; }
   .method-steps h3 { margin-bottom: .2rem; }
   .selection-chart { font-size: .875rem; }
@@ -373,6 +378,11 @@ a[href^="#ref-"]:hover, .parameter-comparison figcaption a:hover { text-decorati
   .results-table thead span { display: block; }
 }
 
+@media screen and (min-width: 2400px) {
+  .results-table.table { font-size: 1.05rem; }
+  .results-table tbody tr:nth-child(even):not(:hover) { background: #f7f9fb; }
+}
+
 @media (max-width: 768px) {
   .publication-title .domain-term::before { content: ''; display: block; }
   .publication-header .hero-body { padding: 1.5rem 1.1rem 1.7rem; }
@@ -382,7 +392,7 @@ a[href^="#ref-"]:hover, .parameter-comparison figcaption a:hover { text-decorati
   .publication-venue { font-size: 1.06rem; }
   .publication-links { margin-top: .88rem; gap: .42rem; }
   .publication-links .button { font-size: .94rem; padding-inline: .96rem; }
-  .section { padding: 2.5rem 1.25rem .4rem; }
+  .section { padding-block: 2.5rem .4rem; }
   .section .title { font-size: 1.75rem; margin-bottom: 1rem; text-wrap: balance; }
   .section .reading { font-size: 1rem; }
   .scatter-legend { gap: .85rem; font-size: .95rem; }
@@ -409,8 +419,8 @@ a[href^="#ref-"]:hover, .parameter-comparison figcaption a:hover { text-decorati
   .is-ready #layer-plots canvas { width: min(100%, 360px); justify-self: center; }
   .is-ready .layer-map { grid-area: 2 / 1; }
   .is-ready .scatter-controls { gap: .8rem; margin-top: .75rem; }
-  .scatter-controls button { width: 2.6rem; height: 2.6rem; }
-  .scatter-controls button span { display: none; }
+  .scatter-controls button, .method-play { width: 2.6rem; height: 2.6rem; }
+  .scatter-controls button span, .method-play span { display: none; }
   .similarity-scale { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
   .similarity-scale span:last-child { text-align: right; }
   #similarity { width: 100%; grid-area: 2 / 1 / 3 / 3; height: 2rem; }
@@ -457,7 +467,6 @@ a[href^="#ref-"]:hover, .parameter-comparison figcaption a:hover { text-decorati
   .results-table thead th { font-size: .73rem; }
   .results-table.table { font-size: .79rem; }
   .table-controls .select { font-size: .77rem; }
-  .section { padding-inline: 1rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -466,7 +475,7 @@ a[href^="#ref-"]:hover, .parameter-comparison figcaption a:hover { text-decorati
 
 @media print {
   .research-nav, .js-only, .publication-links, #video, .table-controls, .citation-header a { display: none !important; }
-  .section { padding-block: 1rem; }
+  .section { padding: 1rem 1.5rem; }
   .results-table tbody[hidden] { display: table-row-group !important; }
   figure, tbody, .map-grid, #bibtex { break-inside: avoid; }
   .parameter-comparison { margin-top: 1rem; }

@@ -22,9 +22,11 @@
   <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="static/css/bulma.min.css">
   <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/method.css">
   <script src="static/js/index.js" defer></script>
   <script src="static/js/tsne-data.js" defer></script>
   <script src="static/js/scatter.js" defer></script>
+  <script src="static/js/method.js" defer></script>
   <script src="static/js/effectiveness.js" defer></script>
 </head>
 <body id="top">
@@ -124,16 +126,16 @@
     </section>
 
     <section class="section" id="abstract">
-      <div class="container is-max-desktop reading">
+      <div class="container is-max-desktop">
         <h2 class="title is-3 has-text-centered">Abstract</h2>
-        <div class="content">
+        <div class="content reading">
           <p>Domain Adaptive Object Detection (DAOD) aims to adapt a detector trained on a labeled source domain so that it generalizes well to an unlabeled target domain with a different data distribution. Existing DAOD methods typically fine-tune the entire source model on the target domain, resulting in unnecessary parameter updates and increased GPU memory consumption. In contrast, we show that fine-tuning only a subset of backbone layers can achieve comparable or even superior performance. In this paper, we propose <strong>N</strong>oise-<strong>G</strong>uided <strong>L</strong>ayer <strong>S</strong>election, <strong>NGLS</strong>, to efficiently identify these layers. Specifically, we measure the stability of each backbone layer by assessing the similarity of its outputs on clean inputs and noise-injected inputs, and we select stable layers for fine-tuning. To demonstrate the effectiveness of NGLS, we integrate it into both Source-Free Object Detection (SFOD) and Unsupervised Domain Adaptive Object Detection (UDAOD) methods, which use different detectors such as Faster R-CNN (FRCNN)&nbsp;<a href="#ref-faster-r-cnn" aria-label="Reference 1, Faster R-CNN">[1]</a> and Deformable DETR (DeDETR)&nbsp;<a href="#ref-deformable-detr" aria-label="Reference 2, Deformable DETR">[2]</a> as the base model. The experimental results demonstrate that our method significantly reduces the number of trainable parameters and GPU memory usage while maintaining comparable or even surpassing performance compared to baseline methods. For example, on the Cityscapes to Foggy Cityscapes adaptation, our method reduces 98% of trainable parameters and 20% of peak memory usage when adapting a DeDETR-based SFOD model, and improves the detection performance by 0.9% mAP.</p>
         </div>
       </div>
     </section>
 
     <section class="section" id="video">
-      <div class="container is-max-desktop reading">
+      <div class="container is-max-desktop">
         <h2 class="title is-3 has-text-centered">Video</h2>
         <div class="publication-video">
           <iframe width="560" height="315" src="https://www.youtube.com/embed/vlpT00uQP2o?si=VKZ6xv2WE6Jjh0Aw"
@@ -144,19 +146,84 @@
       </div>
     </section>
 
-    <section class="section" id="method">
+    <section class="section" id="method" aria-labelledby="method-title">
       <div class="container is-max-desktop">
-        <h2 class="title is-3 has-text-centered">How NGLS selects layers</h2>
+        <h2 class="title is-3 has-text-centered" id="method-title">How NGLS selects layers</h2>
         <figure class="overview">
           <a href="static/files/method.pdf" target="_blank" rel="noopener" aria-label="Open the full-resolution method diagram as a PDF">
             <img loading="lazy" src="static/images/method.png" width="2300" height="690" alt="Each layer receives clean and noise-perturbed inputs. Only the clean output passes to the next layer. Cosine similarity determines which layers lie above the selection threshold.">
           </a>
         </figure>
-        <ol class="method-steps">
-          <li><h3>Probe each layer</h3>Run auxiliary images through the backbone. At each layer, add Gaussian noise to a copy of its clean input. Pass only the clean output to the next layer.</li>
-          <li><h3>Measure stability</h3>Compute the cosine similarity between the two outputs of each layer. Average the score over the auxiliary images. We use COCO for this step.</li>
-          <li><h3>Fine-tune stable layers</h3>Update only the layers whose mean similarity exceeds the threshold. The other layers stay frozen, and inference requires no extra computation.</li>
+        <div class="method-controls">
+          <button type="button" class="method-play" aria-controls="method-figure">
+            <svg class="line-icon" aria-hidden="true"><use href="#play"/></svg>
+            <span>Play</span>
+          </button>
+          <div class="method-chapters" role="group" aria-label="Play a selection step" aria-controls="method-figure">
+            <button type="button">Probe<span> each layer</span></button>
+            <button type="button">Measure<span> stability</span></button>
+            <button type="button">Select<span> layers</span></button>
+          </div>
+        </div>
+        <ol class="method-steps" aria-live="polite">
+          <li><h3>Probe each layer</h3>Each layer processes its clean input and a copy with fresh Gaussian noise. Only the clean output passes to the next layer.</li>
+          <li><h3>Measure stability</h3>Compare the clean and noisy outputs for each COCO image in <em>D</em>. A higher mean cosine similarity indicates a more stable layer.</li>
+          <li><h3>Fine-tune stable layers</h3>Fine-tune only layers above the threshold&nbsp;γ. The rest stay frozen. NGLS adds no computation at inference.</li>
         </ol>
+        <figure class="method-animation" id="method-figure">
+          <div class="probe-diagram">
+            <div class="probe-legend">
+              <span class="clean-path">Clean output</span>
+              <span class="noisy-path">Noisy output</span>
+              <span class="score-path">Cosine similarity</span>
+              <span class="noise-patch">Gaussian noise</span>
+            </div>
+            <svg id="method-probes" viewBox="0 0 738 192" role="img" aria-label="A COCO image of a bear enters layer 1. Each layer adds noise to a separate copy of its input and compares the two output maps. Only the blue path carries the clean output to the next layer.">
+              <defs>
+                <image id="probe-noise" href="static/images/method-noise.jpg" width="1400" height="825"/>
+              </defs>
+              <image href="static/images/method-input.jpg" x="10" y="10" width="93" height="102"/>
+              <text class="probe-source" x="56.5" y="137">COCO</text>
+              <g class="probe-flow"></g>
+            </svg>
+          </div>
+          <div class="score-heading">
+            <h3>Mean cosine similarity</h3>
+            <math displaystyle="true" aria-label="For layer i, average the cosine similarity of clean and noisy outputs across all images in D.">
+              <msub><mi>sim</mi><mi>i</mi></msub><mo>=</mo>
+              <mfrac><mn>1</mn><mrow><mo>|</mo><mi>D</mi><mo>|</mo></mrow></mfrac>
+              <munder><mo>∑</mo><mrow><mi>x</mi><mo>∈</mo><mi>D</mi></mrow></munder>
+              <mi>cos</mi>
+              <mrow>
+                <mo>(</mo>
+                <msub><mi>z</mi><mi>i</mi></msub><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>,</mo>
+                <msub><mover accent="true"><mi>z</mi><mo>~</mo></mover><mi>i</mi></msub><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow>
+                <mo>)</mo>
+              </mrow>
+            </math>
+            <span>Fine-tune (&gt; γ)</span>
+            <span>Freeze (≤ γ)</span>
+          </div>
+          <div class="score-chart">
+            <div class="score-bars" aria-hidden="true"></div>
+            <div class="threshold-control">
+              <input type="range" id="method-threshold" min="0" max="60" value="34" step="1" aria-label="Stability threshold" aria-orientation="vertical" aria-describedby="method-hint method-source">
+              <div class="threshold-line" aria-hidden="true">
+                <span>γ<svg class="line-icon" viewBox="0 0 16 20"><path d="m4 7 4-4 4 4M4 13l4 4 4-4"/></svg></span>
+              </div>
+            </div>
+          </div>
+          <div class="threshold-summary">
+            <strong class="layer-count" aria-live="polite" aria-atomic="true"></strong>
+            <span id="method-hint">Drag the line to adjust γ.</span>
+            <button type="button" class="text-link" aria-label="Reset the threshold to the poster example">
+              <svg class="line-icon" aria-hidden="true"><use href="#replay"/></svg>Reset
+            </button>
+          </div>
+          <figcaption class="note" id="method-source">The feature maps, scores and threshold are illustrative.
+            <a href="static/files/method.pdf" target="_blank" rel="noopener">View Figure 3 (PDF)</a>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
@@ -455,9 +522,9 @@
     </section>
 
     <section class="section" id="acknowledgements" aria-labelledby="acknowledgements-title">
-      <div class="container is-max-desktop reading">
+      <div class="container is-max-desktop">
         <h2 class="title is-3 has-text-centered" id="acknowledgements-title">Acknowledgements</h2>
-        <p>
+        <p class="reading">
           This research was supported in part by the National Science and Technology Council (NSTC), Taiwan, under grants
           <span class="is-inline-block">NSTC-115-2628-E-001-001-MY2</span>,
           <span class="is-inline-block">NSTC-114-2634-F-002-004</span>,
