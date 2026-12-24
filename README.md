@@ -2,44 +2,64 @@
 
 [Parameter Efficient Domain Adaptive Object Detection via Noise-Guided Layer Selection](https://arxiv.org/abs/2612.14474)
 
-## 預覽與部署
+## Preview and deployment
 
-查看[散布圖動畫預覽](preview/scatter.mp4)、[桌機截圖](preview/desktop.jpg)或[手機截圖](preview/mobile.jpg)。
+[Scatter plot animation](preview/scatter.mp4) · [Desktop screenshot](preview/desktop.jpg) · [Mobile screenshot](preview/mobile.jpg)
 
-首頁以[互動動畫](index.html#scatter)作為主視覺。將滑桿從 Low similarity 拖向 High similarity，或按 Play 播放，散布圖和街景活化圖就會同步變化。兩端取自論文圖 1，中間畫面以插值和交叉淡化示意。滑桿位置不代表實測的餘弦相似度。
+The [interactive animation](index.html#scatter) at the top of the page shows how two layers respond to noise. Drag the slider from **Low similarity** to **High similarity** or press **Play** to see the t-SNE scatter plot and street scene activation map change together.
 
-網站使用本機字型、圖片和 PDF，影片由 [YouTube](https://youtu.be/vlpT00uQP2o) 嵌入。直接開啟 `index.html` 時也會載入同一個 iframe，但 YouTube 可能限制播放。要測試播放，請在這個目錄執行下列指令後開啟 [本機頁面](http://127.0.0.1:8000/#video)。
+The two endpoints come from Figure 1 of the paper. Between them, the animation interpolates the point positions and crossfades the activation maps. The slider tracks animation progress and does not report measured cosine similarity.
+
+### Run locally
+
+The site serves fonts, images, and PDFs locally and embeds the video from [YouTube](https://youtu.be/vlpT00uQP2o). Opening `index.html` directly loads the same iframe, but YouTube may restrict playback. To test the video, run the following command from the project page directory and open the [video section](http://127.0.0.1:8000/#video).
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-部署靜態網站時，將 `index.html` 和整個 `static/` 放在同一層。站內連結採相對路徑。社群預覽的 `og:image` 網址沿用海報 QR code 指向的 `aiiu-lab.github.io/NGLS/` 路徑。如改用其他網址，請同步更新這項設定及海報 QR code。
+### Deploy the site
 
-## 素材與維護
+Place `index.html` and the entire `static/` directory side by side at the site root. Internal links use relative paths. The `og:image` URL for social previews uses the same base URL as the poster’s QR code, `aiiu-lab.github.io/NGLS/`. If the site moves, update both the `og:image` URL and the QR code.
 
-| 位置 | 內容 |
+## Assets and maintenance
+
+| Path | Contents |
 | --- | --- |
-| `index.html` | 英文頁面、論文摘要改寫、實驗表、BibTeX、作者及研究連結 |
-| `static/css/index.css`、`static/js/index.js` | 響應式排版、活化圖切換、結果篩選及引用複製 |
-| `static/files/poster.pdf` | `Poster_Codex/three-layer/poster-3layer.pdf` |
-| `static/js/scatter.js`、`static/js/tsne-data.js` | 圖 1 的滑桿、播放控制和兩個相似度層各 251 組 t-SNE 座標 |
-| `static/images/fig1-*.png`、`static/images/tsne-*.svg` | 圖 1 的兩張活化圖，以及列印或停用 JavaScript 時顯示的散布圖 |
-| `static/files/method.pdf`、`static/images/method.png` | 論文圖 3 的向量版與網頁預覽 |
-| `static/images/` | 補充資料的三個街景。檔名含 `before` 為調適前，`high` 和 `low` 分別表示高、低相似度層 |
-| `static/videos/` | `ngls.jpg` 用於社群預覽。原始 MP4 和英、繁中 WebVTT 字幕留存備用，部署時可省略 |
-| `static/files/results.csv`、`static/files/ngls.bib` | 六種領域轉移的 13 組比較與 WACV 引用資料 |
+| `index.html` | The English project page, including an adapted abstract, the results table, a BibTeX citation, and links to author profiles and related research |
+| `static/css/index.css`, `static/js/index.js` | Responsive layout, activation map controls, results filters, and a button to copy the citation |
+| `static/files/poster.pdf` | A copy of `Poster_Codex/three-layer/poster-3layer.pdf` |
+| `static/js/scatter.js`, `static/js/tsne-data.js` | Slider and playback controls for Figure 1, plus 251 pairs of t-SNE points for each of the two layers |
+| `static/images/fig1-*.png`, `static/images/tsne-*.svg` | Two activation maps from Figure 1 and static scatter plots for printing or viewing with JavaScript disabled |
+| `static/files/method.pdf`, `static/images/method.png` | A vector PDF and a web preview of Figure 3 from the paper |
+| `static/images/` | Three street scenes from the supplementary material. In filenames, `before` indicates results before adaptation, while `high` and `low` identify the high- and low-similarity layers. |
+| `static/videos/` | The social preview image (`ngls.jpg`), the original MP4, and WebVTT captions in English and Traditional Chinese. The MP4 and captions are optional for deployment. |
+| `static/files/results.csv`, `static/files/ngls.bib` | Results for 13 comparisons across six domain shifts and the BibTeX citation for the WACV paper |
 
-DRU、PETS、IRG、CAT 使用論文表 1–3 中帶星號的重現結果作為基準。CEASC 使用表 4。AP50 的差值以點數表示，峰值記憶體為調適期間的 GPU 保留量。參數減幅沿用論文數值，表中參數量已四捨五入。
+### Interpret the results
 
-更換影片時，更新 `index.html` 中的 YouTube iframe 網址。播放器使用 YouTube 上的字幕。
+The baselines for DRU, PETS, IRG, and CAT are the reproduced results marked with an asterisk in Tables 1–3 of the paper. The CEASC baselines come from Table 4.
 
-更新圖 1 時，在保留原專案目錄結構的環境執行 `python3 tools/sync_scatter.py`。腳本從修訂版論文複製活化圖，讀取 Codex 影片使用的 `Poster_Codex/assets/tsne-{low,high}.tex`，再用 SciPy 配對兩張圖中移動距離較短的點組。配對只用於動畫，保留各圖內原本的乾淨與加噪輸出配對。瀏覽網頁無需安裝 SciPy。
+- **AP50** changes are expressed in points.
+- **Peak GPU memory** is the maximum amount of GPU memory reserved during adaptation.
+- **Trainable parameter counts** are rounded to the nearest 0.1 million. The percentage reductions come directly from the paper.
 
-編輯 CSV 或 BibTeX 時，同步更新 `index.html` 的表格或引用文字，並執行 `python3 tools/sync_local.py` 更新 `static/js/local-files.js`。此檔只在直接開啟本機 HTML 時載入，以支援離線下載。一般網站使用原始檔案。
+### Update the video
 
-## 模板與授權
+Replace the YouTube iframe URL in `index.html`. The embedded player uses captions hosted on YouTube.
 
-頁面改編自 Park 等人的 [Nerfies](https://nerfies.github.io/) [網站模板](https://github.com/nerfies/nerfies.github.io)，依 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享網站設計。保留頁尾來源，移除原站追蹤碼，並以原生 JavaScript 實作互動。論文、圖片、影片和海報各自保留原有權利。
+### Regenerate Figure 1
 
-Bulma 0.9.1 採用 [MIT 授權](static/css/LICENSE-Bulma.txt)。[Google Sans](static/fonts/OFL-GoogleSans.txt) 和 [Noto Sans](static/fonts/OFL-NotoSans.txt) 以 SIL OFL 1.1 授權，網站使用 WOFF2 字型子集。
+Run `python3 tools/sync_scatter.py` from the site root. The script expects the original paper and poster source directories two levels above the site root. It copies the activation maps from the revised paper and reads the t-SNE coordinates from `Poster_Codex/assets/tsne-{low,high}.tex`, the same files used for the Codex video.
+
+The two plots have independent layouts. For the animation, the script uses SciPy to match point pairs across plots while minimizing the sum of squared distances traveled. Each plot retains its original pairings of outputs for clean and noisy inputs. You only need SciPy to regenerate the figure.
+
+### Update the results or citation
+
+After editing the CSV or BibTeX file, update the corresponding table or citation in `index.html`. Run `python3 tools/sync_local.py` to regenerate `static/js/local-files.js`. The page loads this script only when you open the HTML file directly, so downloads work offline. The hosted site serves the original files.
+
+## Template and licenses
+
+This site adapts the [Nerfies](https://nerfies.github.io/) [website template](https://github.com/nerfies/nerfies.github.io) by Park et al. The site design is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). This version retains the footer attribution, removes the original tracking code, and uses vanilla JavaScript for interactivity. The respective rights holders retain their rights to the paper, images, videos, and poster.
+
+Bulma 0.9.1 uses the [MIT License](static/css/LICENSE-Bulma.txt). The site uses WOFF2 subsets of [Google Sans](static/fonts/OFL-GoogleSans.txt) and [Noto Sans](static/fonts/OFL-NotoSans.txt), both licensed under the SIL Open Font License 1.1.
