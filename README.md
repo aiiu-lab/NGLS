@@ -26,7 +26,7 @@ Place `index.html` and the entire `static/` directory side by side at the site r
 
 | Path | Contents |
 | --- | --- |
-| `index.html` | The English project page, including an adapted abstract, the results table, a BibTeX citation, and links to author profiles and related research |
+| `index.html` | The English project page, including the paper’s abstract, the results table, a BibTeX citation, and links to author profiles and related research |
 | `static/css/index.css`, `static/js/index.js` | Responsive layout, activation map controls, results filters, and a button to copy the citation |
 | `static/files/poster.pdf` | A copy of `Poster_Codex/three-layer/poster-3layer.pdf` |
 | `static/js/scatter.js`, `static/js/tsne-data.js` | Slider and playback controls for Figure 1, plus 251 pairs of t-SNE points for each of the two layers |

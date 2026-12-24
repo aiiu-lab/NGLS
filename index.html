@@ -25,6 +25,7 @@
   <script src="static/js/index.js" defer></script>
   <script src="static/js/tsne-data.js" defer></script>
   <script src="static/js/scatter.js" defer></script>
+  <script src="static/js/effectiveness.js" defer></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -126,7 +127,7 @@
       <div class="container is-max-desktop reading">
         <h2 class="title is-3 has-text-centered">Abstract</h2>
         <div class="content">
-          <p>How much of a detector needs to change when a clear street fills with fog? Domain adaptive object detection transfers a model trained on labeled source images to an unlabeled target domain. Fine-tuning the entire detector updates millions of parameters, even when many of its features still work in the new setting. We introduce <strong>Noise-Guided Layer Selection (NGLS)</strong> to identify the backbone layers worth updating. We add Gaussian noise to each layer’s input and measure how closely its output matches the clean output. We fine-tune only the layers with consistently high similarity and keep the rest of the detector frozen. We evaluate NGLS in both source-free and unsupervised domain adaptation. Across six domain shifts, NGLS reduces trainable parameters and peak GPU memory in every comparison. When we adapt Deformable DETR from Cityscapes to Foggy Cityscapes with DRU, trainable parameters fall from 39.8 million to 0.8 million, peak reserved memory drops by 20.6%, and AP<sub>50</sub> rises from 42.9 to 43.8.</p>
+          <p>Domain Adaptive Object Detection (DAOD) aims to adapt a detector trained on a labeled source domain so that it generalizes well to an unlabeled target domain with a different data distribution. Existing DAOD methods typically fine-tune the entire source model on the target domain, resulting in unnecessary parameter updates and increased GPU memory consumption. In contrast, we show that fine-tuning only a subset of backbone layers can achieve comparable or even superior performance. In this paper, we propose <strong>N</strong>oise-<strong>G</strong>uided <strong>L</strong>ayer <strong>S</strong>election, <strong>NGLS</strong>, to efficiently identify these layers. Specifically, we measure the stability of each backbone layer by assessing the similarity of its outputs on clean inputs and noise-injected inputs, and we select stable layers for fine-tuning. To demonstrate the effectiveness of NGLS, we integrate it into both Source-Free Object Detection (SFOD) and Unsupervised Domain Adaptive Object Detection (UDAOD) methods, which use different detectors such as Faster R-CNN (FRCNN)&nbsp;<a href="#ref-faster-r-cnn" aria-label="Reference 1, Faster R-CNN">[1]</a> and Deformable DETR (DeDETR)&nbsp;<a href="#ref-deformable-detr" aria-label="Reference 2, Deformable DETR">[2]</a> as the base model. The experimental results demonstrate that our method significantly reduces the number of trainable parameters and GPU memory usage while maintaining comparable or even surpassing performance compared to baseline methods. For example, on the Cityscapes to Foggy Cityscapes adaptation, our method reduces 98% of trainable parameters and 20% of peak memory usage when adapting a DeDETR-based SFOD model, and improves the detection performance by 0.9% mAP.</p>
         </div>
       </div>
     </section>
@@ -163,7 +164,7 @@
       <div class="container is-max-desktop">
         <h2 class="title is-3 has-text-centered">What changes after adaptation?</h2>
         <p class="reading">In these ResNet-50 examples, the low-similarity layer responds across the scene. The high-similarity layer concentrates more strongly on foreground objects after adaptation. Green and yellow indicate stronger activations.</p>
-        <div class="scene-picker js-only" role="group" aria-label="Choose a scene for all four activation maps">
+        <div class="picker scene-picker js-only" role="group" aria-label="Choose a scene for all four activation maps">
           <button type="button" data-scene="hanover" aria-pressed="true">Hanover</button>
           <button type="button" data-scene="dusseldorf" aria-pressed="false">Düsseldorf</button>
           <button type="button" data-scene="aachen" aria-pressed="false">Aachen</button>
@@ -195,6 +196,124 @@
       </div>
     </section>
 
+    <section class="section" id="effectiveness" aria-labelledby="effectiveness-title">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered" id="effectiveness-title">Effectiveness</h2>
+        <p class="reading">We used PETS&nbsp;<a href="#ref-pets" aria-label="Reference 3, PETS">[3]</a> to adapt Faster R-CNN from Cityscapes to Foggy Cityscapes. Each run updated three backbone blocks. Compared with random selection, choosing the three most stable blocks raised AP<sub>50</sub> by <strong>5.0 points</strong> and required <strong>6.6M fewer trainable parameters</strong>.</p>
+        <div class="picker block-picker js-only" role="group" aria-label="Choose three PETS backbone blocks" aria-controls="block-comparison">
+          <button type="button" aria-pressed="true">Highest similarity</button>
+          <button type="button" aria-pressed="false">Random</button>
+          <button type="button" aria-pressed="false">Lowest similarity</button>
+        </div>
+        <figure class="parameter-comparison" id="block-comparison">
+          <figcaption>
+            <h3>PETS with Faster R-CNN</h3>
+            <p>Cityscapes → Foggy Cityscapes · <a href="https://arxiv.org/html/2612.14474v1#S4.T5" target="_blank" rel="noopener">Table 5</a></p>
+          </figcaption>
+          <div class="parameter-grid">
+            <svg viewBox="0 0 260 170" role="img" aria-label="29 of 438 squares represent parameters updated by the three highest-similarity blocks. The rest are frozen.">
+              <defs>
+                <pattern id="parameter-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                  <rect x="1" y="1" width="8" height="8" rx="1.4" fill="white"/>
+                </pattern>
+                <mask id="block-cells">
+                  <rect width="100%" height="100%" fill="url(#parameter-grid)"/>
+                </mask>
+              </defs>
+              <g mask="url(#block-cells)">
+                <path d="M0 0H260V160H220V170H0Z" fill="#cddbe1"/>
+                <path d="M0 0H260V10H30V20H0Z" fill="var(--teal)"/>
+              </g>
+            </svg>
+            <div class="grid-controls">
+              <span class="note">One square ≈ 100,000 parameters</span>
+              <button class="js-only text-link" type="button" aria-label="Replay the PETS block selection animation">
+                <svg class="line-icon" aria-hidden="true"><use href="#replay"/></svg> Replay
+              </button>
+            </div>
+          </div>
+          <div class="parameter-summary">
+            <div class="parameter-counts" aria-live="polite" aria-atomic="true">
+              <span>Full fine-tuning<strong>43.8M</strong></span>
+              <span aria-hidden="true">→</span>
+              <span>Three blocks<strong>2.9M</strong></span>
+            </div>
+            <table class="selection-chart">
+              <caption class="sr-only">PETS on Cityscapes to Foggy Cityscapes, with three blocks per run</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Block selection</th>
+                  <th scope="col">Trainable<span class="sr-only"> parameters</span></th>
+                  <th scope="col">AP<sub>50</sub></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="is-selected">
+                  <th scope="row">Highest similarity</th>
+                  <td><span style="--value: 2.9">2.9M</span></td>
+                  <td><span style="--value: 42.2">42.2</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Random</th>
+                  <td><span style="--value: 9.5">9.5M</span></td>
+                  <td><span style="--value: 37.2">37.2</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Lowest similarity</th>
+                  <td><span style="--value: 14.2">14.2M</span></td>
+                  <td><span style="--value: 36.8">36.8</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </figure>
+
+        <div class="picker method-picker js-only" role="group" aria-label="Choose an adaptation method for the parameter grid" aria-controls="parameter-comparison">
+          <button type="button" aria-pressed="true">DRU</button>
+          <button type="button" aria-pressed="false">PETS</button>
+          <button type="button" aria-pressed="false">IRG</button>
+          <button type="button" aria-pressed="false">CAT</button>
+        </div>
+        <figure class="parameter-comparison" id="parameter-comparison">
+          <figcaption>
+            <h3>DRU with Deformable DETR</h3>
+            <p>Cityscapes → Foggy Cityscapes · <a href="https://arxiv.org/html/2612.14474v1#S4.T1" target="_blank" rel="noopener">Table 1</a></p>
+          </figcaption>
+          <div class="parameter-grid">
+            <svg viewBox="0 0 280 150" role="img" aria-label="8 of 398 squares represent parameters updated by NGLS. The rest are frozen.">
+              <defs>
+                <mask id="parameter-cells">
+                  <rect width="100%" height="100%" fill="url(#parameter-grid)"/>
+                </mask>
+              </defs>
+              <g mask="url(#parameter-cells)">
+                <path d="M0 0H280V140H60V150H0Z" fill="#cddbe1"/>
+                <path d="M0 0H80V10H0Z" fill="var(--teal)"/>
+              </g>
+            </svg>
+            <div class="grid-controls">
+              <span class="note">One square ≈ 100,000 parameters</span>
+              <button class="js-only text-link" type="button" aria-label="Replay the parameter grid animation">
+                <svg class="line-icon" aria-hidden="true"><use href="#replay"/></svg> Replay
+              </button>
+            </div>
+          </div>
+          <div class="parameter-summary" aria-live="polite" aria-atomic="true">
+            <div class="parameter-counts">
+              <span>Full fine-tuning<strong>39.8M</strong></span>
+              <span aria-hidden="true">→</span>
+              <span>NGLS<strong>0.8M</strong></span>
+            </div>
+            <dl>
+              <div><dt>Trainable parameters</dt><dd>−97.9%</dd></div>
+              <div><dt>Peak GPU memory reserved</dt><dd>−20.6%</dd></div>
+              <div><dt>AP<sub>50</sub> (<span>42.9 → 43.8</span>)</dt><dd>+0.9 points</dd></div>
+            </dl>
+          </div>
+        </figure>
+      </div>
+    </section>
+
     <section class="section" id="results">
       <div class="container is-max-desktop">
         <h2 class="title is-3 has-text-centered">Results</h2>
@@ -219,25 +338,25 @@
           <tbody>
             <tr><th class="domain" colspan="4" scope="rowgroup">Cityscapes → Foggy Cityscapes</th></tr>
             <tr>
-              <th scope="row">DRU <span>Deformable DETR</span></th>
+              <th scope="row">DRU&nbsp;<a href="#ref-dru" aria-label="Reference 4, DRU">[4]</a> <span>Deformable DETR</span></th>
               <td>39.8 <span>→</span> <b>0.8</b></td>
               <td>20,366 <span>→</span> <b>16,170</b></td>
               <td>42.9 <span>→</span> <b>43.8</b></td>
             </tr>
             <tr>
-              <th scope="row">PETS <span>Faster R-CNN</span></th>
+              <th scope="row">PETS&nbsp;<a href="#ref-pets" aria-label="Reference 3, PETS">[3]</a> <span>Faster R-CNN</span></th>
               <td>43.8 <span>→</span> <b>2.9</b></td>
               <td>16,146 <span>→</span> <b>15,648</b></td>
               <td>40.1 <span>→</span> <b>42.2</b></td>
             </tr>
             <tr>
-              <th scope="row">IRG <span>Faster R-CNN</span></th>
+              <th scope="row">IRG&nbsp;<a href="#ref-irg" aria-label="Reference 5, IRG">[5]</a> <span>Faster R-CNN</span></th>
               <td>60.3 <span>→</span> <b>33.5</b></td>
               <td>6,126 <span>→</span> <b>5,392</b></td>
               <td>37.2 <span>→</span> <b>37.2</b></td>
             </tr>
             <tr>
-              <th scope="row">CAT <span>Faster R-CNN</span></th>
+              <th scope="row">CAT&nbsp;<a href="#ref-cat" aria-label="Reference 6, CAT">[6]</a> <span>Faster R-CNN</span></th>
               <td>45.5 <span>→</span> <b>12.8</b></td>
               <td>22,108 <span>→</span> <b>21,122</b></td>
               <td>51.8 <span>→</span> <b>50.4</b></td>
@@ -246,7 +365,7 @@
           <tbody>
             <tr><th class="domain" colspan="4" scope="rowgroup">Cityscapes → Dusk Rainy</th></tr>
             <tr>
-              <th scope="row">IRG <span>Faster R-CNN</span></th>
+              <th scope="row">IRG&nbsp;<a href="#ref-irg" aria-label="Reference 5, IRG">[5]</a> <span>Faster R-CNN</span></th>
               <td>60.3 <span>→</span> <b>33.5</b></td>
               <td>6,478 <span>→</span> <b>5,314</b></td>
               <td>19.3 <span>→</span> <b>19.5</b></td>
@@ -255,19 +374,19 @@
           <tbody>
             <tr><th class="domain" colspan="4" scope="rowgroup">Sim10k → Cityscapes Car</th></tr>
             <tr>
-              <th scope="row">DRU <span>Deformable DETR</span></th>
+              <th scope="row">DRU&nbsp;<a href="#ref-dru" aria-label="Reference 4, DRU">[4]</a> <span>Deformable DETR</span></th>
               <td>39.8 <span>→</span> <b>2.9</b></td>
               <td>20,358 <span>→</span> <b>16,168</b></td>
               <td>58.7 <span>→</span> <b>57.2</b></td>
             </tr>
             <tr>
-              <th scope="row">PETS <span>Faster R-CNN</span></th>
+              <th scope="row">PETS&nbsp;<a href="#ref-pets" aria-label="Reference 3, PETS">[3]</a> <span>Faster R-CNN</span></th>
               <td>43.8 <span>→</span> <b>9.9</b></td>
               <td>8,554 <span>→</span> <b>8,172</b></td>
               <td>57.9 <span>→</span> <b>56.0</b></td>
             </tr>
             <tr>
-              <th scope="row">IRG <span>Faster R-CNN</span></th>
+              <th scope="row">IRG&nbsp;<a href="#ref-irg" aria-label="Reference 5, IRG">[5]</a> <span>Faster R-CNN</span></th>
               <td>60.3 <span>→</span> <b>33.4</b></td>
               <td>6,126 <span>→</span> <b>5,390</b></td>
               <td>46.0 <span>→</span> <b>47.3</b></td>
@@ -276,7 +395,7 @@
           <tbody>
             <tr><th class="domain" colspan="4" scope="rowgroup">PASCAL VOC → Clipart</th></tr>
             <tr>
-              <th scope="row">IRG <span>Faster R-CNN</span></th>
+              <th scope="row">IRG&nbsp;<a href="#ref-irg" aria-label="Reference 5, IRG">[5]</a> <span>Faster R-CNN</span></th>
               <td>60.3 <span>→</span> <b>33.5</b></td>
               <td>6,428 <span>→</span> <b>5,296</b></td>
               <td>31.7 <span>→</span> <b>30.1</b></td>
@@ -285,7 +404,7 @@
           <tbody>
             <tr><th class="domain" colspan="4" scope="rowgroup">PASCAL VOC → Watercolor</th></tr>
             <tr>
-              <th scope="row">IRG <span>Faster R-CNN</span></th>
+              <th scope="row">IRG&nbsp;<a href="#ref-irg" aria-label="Reference 5, IRG">[5]</a> <span>Faster R-CNN</span></th>
               <td>60.3 <span>→</span> <b>33.5</b></td>
               <td>6,462 <span>→</span> <b>5,330</b></td>
               <td>51.0 <span>→</span> <b>51.2</b></td>
@@ -294,19 +413,19 @@
           <tbody>
             <tr><th class="domain" colspan="4" scope="rowgroup">VisDrone → UAVDT</th></tr>
             <tr>
-              <th scope="row">CEASC <span>GFLv1</span></th>
+              <th scope="row">CEASC&nbsp;<a href="#ref-ceasc" aria-label="Reference 7, CEASC">[7]</a> <span>GFLv1</span></th>
               <td>43.0 <span>→</span> <b>1.2</b></td>
               <td>10,714 <span>→</span> <b>9,190</b></td>
               <td>33.6 <span>→</span> <b>34.4</b></td>
             </tr>
             <tr>
-              <th scope="row">CEASC <span>RetinaNet</span></th>
+              <th scope="row">CEASC&nbsp;<a href="#ref-ceasc" aria-label="Reference 7, CEASC">[7]</a> <span>RetinaNet</span></th>
               <td>42.9 <span>→</span> <b>1.9</b></td>
               <td>10,902 <span>→</span> <b>9,376</b></td>
               <td>36.0 <span>→</span> <b>34.2</b></td>
             </tr>
             <tr>
-              <th scope="row">CEASC <span>FSAF</span></th>
+              <th scope="row">CEASC&nbsp;<a href="#ref-ceasc" aria-label="Reference 7, CEASC">[7]</a> <span>FSAF</span></th>
               <td>42.7 <span>→</span> <b>1.2</b></td>
               <td>10,664 <span>→</span> <b>9,306</b></td>
               <td>32.3 <span>→</span> <b>31.0</b></td>
@@ -332,6 +451,78 @@
                of Computer Vision (WACV)},
   year      = {2027}
 }</code></pre>
+      </div>
+    </section>
+
+    <section class="section" id="acknowledgements" aria-labelledby="acknowledgements-title">
+      <div class="container is-max-desktop reading">
+        <h2 class="title is-3 has-text-centered" id="acknowledgements-title">Acknowledgements</h2>
+        <p>
+          This research was supported in part by the National Science and Technology Council (NSTC), Taiwan, under grants
+          <span class="is-inline-block">NSTC-115-2628-E-001-001-MY2</span>,
+          <span class="is-inline-block">NSTC-114-2634-F-002-004</span>,
+          <span class="is-inline-block">115-2634-F-001-007</span>, and
+          <span class="is-inline-block">115-2218-E-001-003</span>, and by Academia Sinica under grant
+          <span class="is-inline-block">AS-IAIA-114-M10</span>.
+          We thank the National Center for High-performance Computing (NCHC) of National Applied Research Laboratories (NARLabs) in Taiwan for providing computational and storage resources.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="references" aria-labelledby="references-title">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered" id="references-title">References</h2>
+        <dl class="reference-list">
+          <div id="ref-faster-r-cnn" tabindex="-1">
+            <dt>[1] Faster R-CNN</dt>
+            <dd>
+              <cite><a href="https://proceedings.neurips.cc/paper_files/paper/2015/hash/14bfa6bb14875e45bba028a21ed38046-Abstract.html" target="_blank" rel="noopener">Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks</a></cite>
+              Shaoqing Ren, Kaiming He, Ross Girshick, and Jian Sun. <strong>NeurIPS 2015.</strong>
+            </dd>
+          </div>
+          <div id="ref-deformable-detr" tabindex="-1">
+            <dt>[2] Deformable DETR</dt>
+            <dd>
+              <cite><a href="https://openreview.net/pdf/758d4b5c0d63033d526ff8744d872a03543bb674.pdf" target="_blank" rel="noopener">Deformable DETR: Deformable Transformers for End-to-End Object Detection</a></cite>
+              Xizhou Zhu, Weijie Su, Lewei Lu, Bin Li, Xiaogang Wang, and Jifeng Dai. <strong>ICLR 2021.</strong>
+            </dd>
+          </div>
+          <div id="ref-pets" tabindex="-1">
+            <dt>[3] PETS</dt>
+            <dd>
+              <cite><a href="https://openaccess.thecvf.com/content/ICCV2023/papers/Liu_Periodically_Exchange_Teacher-Student_for_Source-Free_Object_Detection_ICCV_2023_paper.pdf" target="_blank" rel="noopener">Periodically Exchange Teacher-Student for Source-Free Object Detection</a></cite>
+              Qipeng Liu, Luojun Lin, Zhifeng Shen, and Zhifeng Yang. <strong>ICCV 2023.</strong>
+            </dd>
+          </div>
+          <div id="ref-dru" tabindex="-1">
+            <dt>[4] DRU</dt>
+            <dd>
+              <cite><a href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/6893_ECCV_2024_paper.php" target="_blank" rel="noopener">Dynamic Retraining-Updating Mean Teacher for Source-Free Object Detection</a></cite>
+              Trinh Le Ba Khanh, Huy-Hung Nguyen, Long Hoang Pham, Duong Nguyen-Ngoc Tran, and Jae Wook Jeon. <strong>ECCV 2024.</strong>
+            </dd>
+          </div>
+          <div id="ref-irg" tabindex="-1">
+            <dt>[5] IRG</dt>
+            <dd>
+              <cite><a href="https://openaccess.thecvf.com/content/CVPR2023/papers/VS_Instance_Relation_Graph_Guided_Source-Free_Domain_Adaptive_Object_Detection_CVPR_2023_paper.pdf" target="_blank" rel="noopener">Instance Relation Graph Guided Source-Free Domain Adaptive Object Detection</a></cite>
+              Vibashan VS, Poojan Oza, and Vishal M. Patel. <strong>CVPR 2023.</strong>
+            </dd>
+          </div>
+          <div id="ref-cat" tabindex="-1">
+            <dt>[6] CAT</dt>
+            <dd>
+              <cite><a href="https://openaccess.thecvf.com/content/CVPR2024/papers/Kennerley_CAT_Exploiting_Inter-Class_Dynamics_for_Domain_Adaptive_Object_Detection_CVPR_2024_paper.pdf" target="_blank" rel="noopener">CAT: Exploiting Inter-Class Dynamics for Domain Adaptive Object Detection</a></cite>
+              Mikhail Kennerley, Jian-Gang Wang, Bharadwaj Veeravalli, and Robby T. Tan. <strong>CVPR 2024.</strong>
+            </dd>
+          </div>
+          <div id="ref-ceasc" tabindex="-1">
+            <dt>[7] CEASC</dt>
+            <dd>
+              <cite><a href="https://openaccess.thecvf.com/content/CVPR2023/papers/Du_Adaptive_Sparse_Convolutional_Networks_With_Global_Context_Enhancement_for_Faster_CVPR_2023_paper.pdf" target="_blank" rel="noopener">Adaptive Sparse Convolutional Networks with Global Context Enhancement for Faster Object Detection on Drone Images</a></cite>
+              Bowei Du, Yecheng Huang, Jiaxin Chen, and Di Huang. <strong>CVPR 2023.</strong>
+            </dd>
+          </div>
+        </dl>
       </div>
     </section>
   </main>
